@@ -26,6 +26,7 @@ jobs:
       - name: Verify model, geometry, session and API logic
         run: |
           go test ./...
+          (cd downloads && sha256sum -c SHA256SUMS)
           npm test
           node scripts/reproduce.mjs --check
           node scripts/visit-check.mjs --check
@@ -57,9 +58,27 @@ jobs:
         run: |
           go test ./...
           python3 scripts/build.py macos
-          lipo -verify_arch arm64 x86_64 dist/CueScope.app/Contents/MacOS/CueScope
+          lipo dist/CueScope.app/Contents/MacOS/CueScope -verify_arch arm64 x86_64
           codesign --verify --strict dist/CueScope.app
           python3 scripts/release.py macos
+      - name: Check the macOS download and launch its local service
+        run: |
+          unzip -q downloads/CueScope-Mac.zip -d "$RUNNER_TEMP/cuescope"
+          cd "$RUNNER_TEMP/cuescope"
+          lipo CueScope.app/Contents/MacOS/CueScope -verify_arch arm64 x86_64
+          python3 - <<'PY'
+          import subprocess, urllib.request
+          app = subprocess.Popen(["CueScope.app/Contents/MacOS/CueScope", "-headless"],
+                                 stdout=subprocess.PIPE, text=True)
+          try:
+              url = app.stdout.readline().strip().split("#")[0]
+              assert url.startswith("http://127.0.0.1:")
+              with urllib.request.urlopen(url, timeout=10) as response:
+                  assert b"<title>CueScope" in response.read()
+          finally:
+              app.terminate()
+              app.wait(timeout=10)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: CueScope-macOS
