@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import '../worker/rally.js';
+import '../worker/broadcast.js';
+import '../worker/forecast.js';
+import '../worker/replay.js';
+let prev=null;
+const rows=[];
+for(const [t,l,r,side,reds,nativeTarget,reason,gap,positions] of LabFrames){
+  const row={score:{l,r,side},reds,nativeTarget,reason,gap,balls:positions.map(([type,u,v])=>({type,u:u/1778,v:v/3569}))};
+  row.state=Rally.resolve(row,prev);
+  const f=Forecast.calculate(row);
+  assert.ok(f.p>0&&f.p<1&&f.lo<=f.p&&f.hi>=f.p);
+  assert.ok(f.locked>=0&&f.locked<=1&&f.scored>=0&&f.scored<=1&&f.points>=0&&f.points<=f.max);
+  assert.ok(f.p===Forecast.calculate(row).p);
+  assert.ok(new Set(row.balls.map(b=>b.type)).size===8);
+  console.log(t,l,r,side,reds,row.state.target,(f.p*100).toFixed(1),(1/f.p).toFixed(2),(1/(1-f.p)).toFixed(2),f.max);
+  prev=row;rows.push(row);
+}
+assert.ok(rows.length>0);
+const a=rows[0],calc=patch=>Forecast.calculate({...a,...patch});
+assert.ok(calc({score:null}).error);
+assert.ok(calc({balls:a.balls.filter(x=>x.type!=='white')}).error);
+assert.ok(calc({score:{l:40,r:0,side:'left'}}).p>calc({score:{l:0,r:40,side:'left'}}).p);
+assert.equal(calc({score:{l:150,r:0,side:'left'}}).locked,1);
+assert.equal(calc({reds:0,state:{target:'black'},balls:a.balls.filter(b=>['white','black'].includes(b.type))}).max,7);
+assert.equal(calc({reds:3,state:{target:'colour'}}).max,58);
+assert.equal(calc({reds:3,state:{target:'red'}}).max,51);
+const session=new Broadcast.Session();
+const observe=(t,row,shift=0)=>session.observe(row.balls.map(b=>({...b,x:b.u*600+shift,y:b.v*350+shift,radius:9})),{...row.score},t);
+observe(0,a);observe(60,a);assert.ok(observe(120,a).commit);
+session.gap();
+for(const t of [500,600,700])assert.ok(!observe(t,a,2).commit);
+const next={...rows[1],score:a.score};
+for(const t of [1000,1200,1400,1600])assert.ok(!observe(t,next).commit);
+observe(1800,rows[1]);assert.ok(observe(2000,rows[1]).commit);
+console.log('OK: missing data, scoring, sensitivity, cut, shake and delayed scoreboard');

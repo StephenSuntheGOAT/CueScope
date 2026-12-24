@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper when using this model or its numerical results."
+title: "CueScope"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: Sun
+    given-names: Shaogeng
+date-released: 2026-12-24
+preferred-citation:
+  type: report
+  title: "From Broadcast Images to Frame-Win Probabilities in Snooker"
+  authors:
+    - family-names: Sun
+      given-names: Shaogeng
+  year: 2026

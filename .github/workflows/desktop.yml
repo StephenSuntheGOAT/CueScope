@@ -1,0 +1,66 @@
+name: CueScope desktop
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model-and-desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify model, geometry, session and API logic
+        run: |
+          go test ./...
+          npm test
+          node scripts/reproduce.mjs --check
+          node scripts/visit-check.mjs --check
+      - name: Build native launchers and test the Linux application
+        run: |
+          python scripts/build.py linux
+          python scripts/build.py windows
+          python scripts/release.py windows
+          python scripts/release.py linux
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/test-desktop.py dist/CueScope-linux-amd64 --chromium "$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CueScope-Linux-Windows
+          path: |
+            dist/CueScope-Linux.zip
+            dist/CueScope-Windows.zip
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - name: Verify service and build universal macOS app
+        run: |
+          go test ./...
+          python3 scripts/build.py macos
+          lipo -verify_arch arm64 x86_64 dist/CueScope.app/Contents/MacOS/CueScope
+          codesign --verify --strict dist/CueScope.app
+          python3 scripts/release.py macos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CueScope-macOS
+          path: dist/CueScope-Mac.zip

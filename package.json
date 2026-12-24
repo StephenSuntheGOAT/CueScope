@@ -1,0 +1,10 @@
+{
+  "name": "cuescope-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/test-live.mjs && node scripts/test-log.mjs && node scripts/test-forecast.mjs && node scripts/test-safety.mjs && node scripts/test-review.mjs",
+    "reproduce": "node scripts/reproduce.mjs --check"
+  }
+}

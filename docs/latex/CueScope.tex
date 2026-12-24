@@ -1,0 +1,831 @@
+% CueScope. All figures and tables are embedded. Compile twice with XeLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=23mm,right=23mm,top=23mm,bottom=23mm,headheight=16pt,footskip=31pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,graphicx,array,booktabs,tabularx,xcolor,fancyhdr,tikz,hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\definecolor{Ink}{HTML}{162D2A}
+\definecolor{Pine}{HTML}{075742}
+\definecolor{Pale}{HTML}{EAF3ED}
+\definecolor{Muted}{HTML}{425C57}
+\definecolor{Rule}{HTML}{B0C6BF}
+\definecolor{Clay}{HTML}{AD3E23}
+\definecolor{Soft}{HTML}{F4F6F4}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=Pine,urlcolor=Pine,pdfauthor={Shaogeng Sun},pdftitle={From Broadcast Images to Frame-Win Probabilities in Snooker},pdfsubject={Shot geometry, safety decisions and Monte Carlo inference in CueScope}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\running}{Model specification}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{Pine}CUESCOPE\quad\textcolor{Clay}{/}\quad\textcolor{Muted}{SNOOKER ANALYTICS}}
+\fancyhead[R]{\sffamily\footnotesize\color{Muted}\running}
+\fancyfoot[L]{\sffamily\footnotesize\color{Muted}Shaogeng Sun}
+\fancyfoot[R]{\sffamily\small\bfseries\color{Pine}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}\linespread{1.085}
+\renewcommand{\arraystretch}{1.20}\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[3]{\clearpage\renewcommand{\running}{#2}\phantomsection\pdfbookmark[1]{#1\space #2}{topic#1}\label{pg#1}
+{\sffamily\bfseries\color{Clay}\small #1\enspace / \enspace #3\par}
+{\bfseries\color{Ink}\fontsize{20}{24}\selectfont #2\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{Pine}\fontsize{12.2}{15}\selectfont #1\par}\nobreak}
+\newcommand{\note}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{Pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\sffamily\small\color{Pine}#1}}\endgroup\par}
+\newcommand{\capn}[1]{\par{\sffamily\small\color{Muted}#1\par}}
+\newcommand{\Prb}{\mathbb{P}}\newcommand{\E}{\mathbb E}
+\newcommand{\clip}{\operatorname{clip}}\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rowname}[2]{\hyperref[pg#1]{\textcolor{Clay}{#1}\qquad #2\hfill\pageref{pg#1}}\par}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\tikzset{flow/.style={-{Stealth[length=1.8mm]},line width=.8pt,draw=Pine},box/.style={draw=Rule,fill=Pale,inner sep=6pt,align=center,font=\sffamily\small},lab/.style={font=\sffamily\footnotesize,text=Muted}}
+\begin{document}
+\color{Ink}
+\thispagestyle{empty}
+\pdfbookmark[0]{From Broadcast Images to Frame-Win Probabilities in Snooker}{front}
+{\sffamily\bfseries\color{Pine}CUESCOPE\quad \textcolor{Clay}{/}\quad MATHEMATICAL MODEL \hfill 24 DECEMBER 2026}\par
+\vspace{2mm}{\color{Pine}\hrule height 1.1pt}\vspace{7mm}
+{\fontsize{24.5}{29}\selectfont\bfseries From Broadcast Images to\\Frame-Win Probabilities in Snooker\par}
+{\sffamily\fontsize{13.6}{17}\selectfont\color{Pine}Shot geometry, safety decisions and stochastic scoring dynamics\par}
+\vspace{2mm}
+{\large\bfseries Shaogeng Sun}\par
+\vspace{4mm}
+\centerline{\begin{tikzpicture}[x=39mm,y=39mm]
+\definecolor{bwhite}{HTML}{FFFFF7}
+\definecolor{bred}{HTML}{D72B2F}
+\definecolor{bblack}{HTML}{111719}
+\definecolor{bbrown}{HTML}{89502F}
+\definecolor{byellow}{HTML}{FFCA35}
+\definecolor{bgreen}{HTML}{19904B}
+\definecolor{bblue}{HTML}{2158CE}
+\definecolor{bpink}{HTML}{FF91B5}
+\fill[Ink,rounded corners=3pt] (-.057,-.057) rectangle (3.626,1.835);
+\fill[Pine] (0,0) rectangle (3.569,1.778);
+\draw[white!46!Pine] (.737,0)--(.737,1.778) (.737,1.181) arc (90:270:.292);
+\fill[black] (0, 0) circle (.045);
+\fill[black] (0, 1.778) circle (.045);
+\fill[black] (1.7845, 0) circle (.045);
+\fill[black] (1.7845, 1.778) circle (.045);
+\fill[black] (3.569, 0) circle (.045);
+\fill[black] (3.569, 1.778) circle (.045);
+\draw[white,dashed,thick] (2.67700,1.46700)--(2.85758,1.05148);
+\draw[white] (2.85758,1.05148) circle (.02625);
+\draw[byellow,thick,->] (2.88700,1.00800)--(3.56900,0.00000);
+\filldraw[fill=bpink,draw=black!40,line width=.2pt] (2.90500,0.85100) circle (.02625);
+\filldraw[fill=bwhite,draw=black!40,line width=.2pt] (2.67700,1.46700) circle (.02625);
+\filldraw[fill=bbrown,draw=black!40,line width=.2pt] (0.72700,0.88000) circle (.02625);
+\filldraw[fill=byellow,draw=black!40,line width=.2pt] (0.72600,0.59400) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.79900,0.73500) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.63300,0.81200) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.79100,0.92500) circle (.02625);
+\filldraw[fill=bblue,draw=black!40,line width=.2pt] (1.78200,0.88400) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.88700,1.00800) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.88500,0.81000) circle (.02625);
+\filldraw[fill=bgreen,draw=black!40,line width=.2pt] (0.71500,1.18200) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.76100,0.83100) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.97000,0.78600) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (3.51700,1.29400) circle (.02625);
+\filldraw[fill=bblack,draw=black!40,line width=.2pt] (3.29800,0.88500) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.90400,0.74600) circle (.02625);
+\end{tikzpicture}}
+\capn{Position 11 in the Shanghai Masters final replay. The dashed line shows the cue ball approaching the contact position. The yellow line follows the candidate red to the corner pocket.}
+\sub{Abstract}
+Two players can face the same score and the same number of reds yet have very different prospects. We derive a conditional model for winning a snooker frame from a sequence of settled table positions. The model reconstructs ball coordinates, enumerates direct pots and evaluates safety shots under perturbations of aim and pace. A stochastic transition model then propagates the resulting scoring opportunities across visits. The first two scoring probabilities admit analytic expressions. Monte Carlo paths yield the visit score distribution and frame value.
+
+At 34--0 in a development replay, Judd Trump has a modelled 38.90\% chance of scoring on the next stroke, a 6.90\% chance of going clear on this visit and a 74.02\% chance of winning the frame. We trace these numbers to their inputs and report all 31 positions. The coefficients are provisional. One frame supplies a reproducibility check and cannot establish out-of-sample calibration.
+\vfill
+{\sffamily\footnotesize\color{Muted}\textbf{Keywords}\quad Snooker \enspace / \enspace projective geometry \enspace / \enspace shot selection \enspace / \enspace Monte Carlo simulation\par}
+\clearpage
+\pdfbookmark[1]{Contents}{contents}
+{\bfseries\LARGE Contents}\par
+{\setlength{\parskip}{3.8pt}
+\sub{I\quad From a broadcast to a state}
+\rowname{01}{The prediction problem}
+\rowname{02}{Recovering the table plane}
+\rowname{03}{Ball detection and colour evidence}
+\rowname{04}{Detecting a new settled layout}
+\rowname{05}{Score, turn and legal target}
+\sub{II\quad Geometry and shot selection}
+\rowname{06}{Congestion and colour availability}
+\rowname{07}{Direct pots and conditional accuracy}
+\rowname{08}{First contact and one-cushion escapes}
+\rowname{09}{Collision mechanics and the leave}
+\rowname{10}{Robustness to errors of aim and pace}
+\rowname{11}{Attack choice and missing reds}
+\sub{III\quad From a stroke to a frame}
+\rowname{12}{A stochastic scoring process}
+\rowname{13}{Position control and incoming chances}
+\rowname{14}{Scoring probabilities and shot grades}
+\rowname{15}{Visit scores and frame value}
+\rowname{16}{Simulation, fair odds and sensitivity}
+\sub{IV\quad Numerical reconstruction and evaluation}
+\rowname{17}{From coordinates to the next pot}
+\rowname{18}{From safety risk to the frame forecast}
+\rowname{19}{How value moves at a fixed score}
+\rowname{20}{All 31 settled positions}
+\rowname{21}{What the replay can establish}
+}
+\vfill
+\note{\textbf{Reading guide.} Sections 1 and 15 give the main probability decomposition. Sections 17 and 18 trace a single position from measured coordinates to fair odds. Section 20 gives each prediction alongside the following observed outcome. All figures are vector drawings. The implementation accompanies the paper separately.}
+
+\topic{01}{The prediction problem}{INFORMATION}
+A frame is one game of snooker. A visit begins when a player comes to the table and ends on a handover or completion of the frame. A position here is an accepted observation of a settled layout. A camera cut may hide several strokes, so position indices alone do not establish how many strokes occurred.
+\sub{1.1\quad The information available at prediction time}
+Let $\mathcal F_t$ contain all imagery, scores and corrections available when position $t$ is accepted. Write $W=1$ if the player on the left of the scoreboard wins the frame. The model replaces the entire observation history by a state
+\begin{equation}
+ S_t=(\mathcal B_t,L_t,R_t,s_t,n_t,\phi_t,g_t),\qquad
+ \Prb(W=1\mid\mathcal F_t)\ \approx\ V_\theta(S_t).
+\end{equation}
+Here $\mathcal B_t$ holds labelled ball centres, $L_t,R_t$ are frame points, $s_t=+1$ denotes the left striker and $s_t=-1$ the right striker. The inferred red count is $n_t$, the phase is $\phi_t$ and $g_t$ records interruptions. The parameter vector $\theta$ contains geometric tolerances and provisional probabilities. This compression is a modelling assumption.
+\sub{1.2\quad Three mutually exclusive branches}
+For a known striker and target, let $a$ be the probability of attempting a pot and $p$ the probability of potting conditional on that attempt. A safety never scores for its striker in this model. Write $V_+,V_-,V_S$ for the left player's conditional probabilities of victory after a pot, a failed attack and a safety, including any penalties. Partitioning the sample space gives
+\begin{equation}\label{eq:value}
+ \boxed{ V_\theta(S)=apV_+ + a(1-p)V_- + (1-a)V_S. }
+\end{equation}
+The coefficients sum to one. Holding the branch values and $a$ fixed gives $\partial V/\partial p=a(V_+-V_-)$. A change in cue position can change both the policy and the leave, so this partial derivative captures only one channel.
+\begin{center}
+\begin{tikzpicture}
+\node[box] (x) at (0,0) {Settled table\\and score};
+\node[box] (a) at (3.65,.78) {Direct pots\\and clearance};
+\node[box] (b) at (3.65,-.78) {Safeties and\\reply risk};
+\node[box] (c) at (7.45,0) {Action and\\score update};
+\node[box] (d) at (11.3,0) {Future visits\\and winner};
+\draw[flow] (x)--(a);\draw[flow] (x)--(b);\draw[flow] (a)--(c);\draw[flow] (b)--(c);\draw[flow] (c)--(d);
+\end{tikzpicture}
+\end{center}
+\capn{Figure 1. Both routes affect the next decision. A rating for the completed stroke is computed separately from the position it left. Adding that rating back into the forecast would count the same opportunity twice.}
+\sub{1.3\quad Results and intentions}
+A confirmed pot is recorded as an attack. A scoreless handover is recorded as a safety, including an attempted pot that missed. This retrospective convention evaluates what the player left. The prospective attack probability $a$ describes a decision before the outcome is known.
+
+\topic{02}{Recovering the table plane}{OBSERVATION}
+\sub{2.1\quad Finding the cloth and rails}
+At every third pixel in both directions, let $(r,g,b)$ be 8-bit channel intensities. The foreground rule is
+\[
+ M=\ind\{g>42,\ g>1.24r+5,\ g>1.12b+4\}.
+\]
+The largest four-connected component must cover at least 5.5\% of the sample grid. Its bounding box must be at least $190\times145$ pixels with width-to-height ratio between 0.80 and 2.5. Along each inward scan the boundary score at depth $z$ is
+\[
+ G(z+2)-G(z-2)-1.1|z-z_0|,
+\]
+where $G$ denotes green intensity. The expected depth $z_0$ is 2.7\% of the width on the sides or 3.4\% and 2.2\% of the height on the end scans. Each edge requires ten observations. Among 42 two-point lines, select the one with most residuals below $\max(3,0.007w)$ pixels for box width $w$, then refit by least squares.
+\sub{2.2\quad Deriving the inverse projection}
+Associate the far-left, far-right, near-right and near-left corners with $(0,0),(1,0),(1,1),(0,1)$. For a planar point $(u,v)$, homogeneity allows the bottom-right entry of the projective matrix to be set to one when nonzero. Thus
+\begin{equation}
+ \begin{pmatrix}x\\y\end{pmatrix}
+ =\frac{1}{1+pu+qv}
+ \begin{pmatrix}Au+Bv+x_0\\Cu+Dv+y_0\end{pmatrix}.
+\end{equation}
+Multiplying by the denominator gives two linear equations per correspondence. Four nondegenerate corners determine eight unknowns. For a detected image point, collect the coefficients of $u$ and $v$ to obtain
+\[
+ \begin{pmatrix}A-px&B-qx\\C-py&D-qy\end{pmatrix}
+ \binom{u}{v}=\binom{x-x_0}{y-y_0}.
+\]
+For example, writing the entries of this matrix as $m_{ij}$, one obtains $u=((x-x_0)m_{22}-(y-y_0)m_{12})/\det m$. The physical centre is $(1778u,3569v)$ in millimetres, with the far-left corner as origin.
+\sub{2.3\quad Rejecting other views}
+Successive oriented edge cross products must exceed 1.8\% of image area, with far-to-near edge ratio between 0.48 and 1.04. The video check requires at least 104 of 120 interior samples and fewer than 18 of 48 exterior samples to resemble cloth. On failure the last accepted layout remains visible.
+
+A ball centre is above the cloth. For projected row width $w(v)$, its estimated radius is $\rho=26.25w(v)/1778$ pixels. The two detectors back-project $(x,y+0.60\rho)$ and $(x,y+0.62\rho)$ respectively. These offsets approximate height bias without fitting full camera extrinsics.
+
+\topic{03}{Ball detection and colour evidence}{OBSERVATION}
+\sub{3.1\quad Circular support}
+The general detector estimates a brightness threshold $b_*$ near the upper 0.065\% of peak channel intensities on a $179^2$ grid. For $110<b_*<235$, it multiplies channels by $\min(1.65,250/b_*)$ and clips the result. Sixteen samples on each circle of radius $0.43\rho$ and $0.78\rho$ provide $H$ inner colour matches. At $1.24\rho$, let $O$ be the same-colour count and $Z$ the unclassified count among 16 samples. The support score is
+\begin{equation}
+ S_{\rm ring}=H-0.88O+0.29Z .
+\end{equation}
+Green requires at least 14 inner matches, other colours 17. The minimum score is 17 for red and 19 otherwise. Brown and pink permit red support. For packed reds, the detector also moves $0.52\rho$ below highlight centres and checks 24 samples for at least 13 red votes and fewer than four votes each for pink and brown.
+
+For warm candidates let $N_b,N_p,N_r$ count brown, pink and deep red evidence among $N$ accepted samples. The detector ranks brown and then pink by
+\[
+ s_b=(N_b-0.62N_r)/\max(48,N),\qquad
+ s_p=(N_p-0.46N_r)/\max(48,N).
+\]
+The best unassigned candidate needs $s_b\ge0.25$ or $s_p\ge0.22$ respectively. Blue and green use the surrounding cloth as a local colour reference.
+\sub{3.2\quad Highlights and contact shadows}
+The broadcast detector samples 25 points per region around the centre, top, bottom and exterior. For highlight, shadow and cloth counts $H_s,D_s,C_s$, its support score is
+\begin{equation}
+ S_{\rm disc}=K_c+0.90\min(H_s,14)+0.95\min(D_s,16)+0.17C_s .
+\end{equation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+Ball & $K_c$ from centre means & Ball & $K_c$ from centre means\\\midrule
+White & $(r+g+b)/22$ & Yellow & $(r-b)/10$\\
+Blue & $(b-0.55g)/4$ & Green & $(b-r)/3$\\
+Black & $(110-r-g-b)/4$ & Brown & $(g-b)/2$\\
+Pink & $b/4$ & Red & $(r-g)/6$\\\bottomrule
+\end{tabular*}\par
+After colour and region checks the detector keeps scores of at least 24. In descending order, suppress centres within $1.34\rho$ of a stronger centre. Keep at most 15 reds and one ball of each other type.
+\sub{3.3\quad Choosing a detection}
+Completeness is the number of distinct non-red types plus three if the cue ball is present. The alternative detector must improve that score while losing at most three reds. Completeness measures coverage and provides no calibrated probability of correct identification.
+
+\topic{04}{Detecting a new settled layout}{TRACKING}
+\sub{4.1\quad Removing shared camera motion}
+For a candidate pair of centres in two observations, let $\delta=(\delta_x,\delta_y)$ denote the displacement in millimetres. Only pairs with $|\delta_x|<85$ and $|\delta_y|<140$ enter the comparison. For common drift $m$ and scales $s_x,s_y$ define
+\begin{equation}
+ d^2=\left(\frac{\delta_x-m_x}{s_x}\right)^2+
+          \left(\frac{\delta_y-m_y}{s_y}\right)^2 .
+\end{equation}
+Greedily assign one-to-one matches in increasing $d$, discarding $d>1$. A first pass sets $m=0$ and $(s_x,s_y)=(48,85)$. If at least three balls and half the smaller set match, take the componentwise median displacement as $m$. This estimate minimises the sum of absolute coordinate errors because the one-sided slopes change sign at each median. A moving cue ball therefore has limited influence when most balls are stationary.
+
+A second pass uses $(14,22)$ for motion and $(23,35)$ for comparison with the last committed layout. Let $D_k$ be the largest matched displacement after drift removal relative to the observation $k$ frames earlier. Incomplete matching gives infinity. Stability requires $D_1\le3.2$ and, where available, $D_2\le3.8$. Two steps longer than 0.14 with direction cosine above 0.86 signal slow rolling. The tracker can examine up to seven frames and treats a gap longer than 1,550 ms as an interruption.
+\sub{4.2\quad Evidence of change}
+A vanished ball requires at least 88\% of samples near its old location to look like bare cloth. Relabelling a ball, shaking the camera or revealing a previously hidden ball alone need not constitute a shot. A second tracking branch uses a recognised red scoreboard.
+\par\begin{tabularx}{\linewidth}{@{}p{30mm}Y@{}}\toprule
+Test & Condition in the scoreboard-assisted branch\\\midrule
+Window & At least three frames spanning 115 ms, or 310 ms after recent rolling, with 10 ms allowance.\\
+Cue ball & Displacement at most 0.37 mean radii or below 12 mm. Reject shifts above both 2.3 pixels and 7 mm.\\
+Object balls & Search within 36 mm in each direction. Wait if both directions have unmatched balls or either has more than one. Require all six colours while reds remain.\\
+Commit & Check respots and the last two score readings. Cue displacement of 31 mm provides evidence of change. A provisional layout may retain the old value until the score updates.\\\bottomrule
+\end{tabularx}\par
+\capn{The windows govern acceptance. Actual latency also depends on frame cadence, occlusion and the broadcast scoreboard.}
+
+\topic{05}{Score, turn and legal target}{STATE INFERENCE}
+\sub{5.1\quad Reading the scoreboard}
+A local reader searches for a red strip below the table. It binarises digits on a $10\times14$ grid and names on a $38\times9$ grid. For a template $y$ of length $m$, the discrepancy is the normalised Hamming distance $m^{-1}\sum_i\ind(x_i\ne y_i)$. A digit requires distance at most 0.22 and a margin of 0.018 over the runner-up. Local scores cannot exceed 155. The name threshold is 0.27, with two names in the example dictionary.
+
+For the turn marker, count pixels satisfying $r>197$, $g>127$ and $b<0.78g$ in two $9\times11$ regions. Exactly one side must exceed 24 pixels. When digits touch, a local valley in the column projection can separate them.
+
+Optional DeepSeek review consumes a masked table, numbered candidates and a scoreboard crop. The count must agree and reassignment uses one-to-one matches within 29 mm. For a local scoreboard the original detection survives multiple label changes, a count change or removal of an existing non-red type. Valid local scores take precedence. Late reads can amend the same record. Two requests may run concurrently. On a backlog of five, the oldest waiting item keeps its local result.
+\sub{5.2\quad Reconstructing a transition}
+For successive positions take $\Delta_L=L_t-L_{t-1}$ and $\Delta_R=R_t-R_{t-1}$. The principal transitions under consistent score and turn evidence are
+\par\begin{tabularx}{\linewidth}{@{}Yp{23mm}p{49mm}@{}}\toprule
+Observed evidence & Last stroke & Current target\\\midrule
+Same striker, legal red, one point & Attack & Any colour, one fewer red\\
+Same striker, legal colour, two to seven points & Attack & Red if present, otherwise next clearance colour\\
+No score, striker changes & Safety & Red if present, otherwise clearance order\\
+Opponent awarded points, score reversal or skipped action & Unresolved & Check state before grading\\\bottomrule
+\end{tabularx}\par
+At 0--0 with at least 12 detected reds the assisted branch can initialise the count at 15. It then tracks score continuity, waiting on a discrepancy of more than two reds. A manual target takes precedence. A remote estimate may supplement an unresolved target where legal.
+\sub{5.3\quad Missing inputs}
+The forecast is withheld without both scores or the cue ball, with fewer than four colours while reds remain, or with an inconsistent target or clearance order. An unknown striker receives equal prior mass on each side. With reds and unknown target, red and free choice of colour receive 0.68 and 0.32. With no reds and yellow lowest, the same weights apply to yellow and free choice. Otherwise the lowest remaining colour begins the clearance.
+
+\topic{06}{Congestion and colour availability}{TABLE GEOMETRY}
+Let the table dimensions be $(W,H)=(1778,3569)$ mm, ball diameter $D=52.5$ and radius $R=D/2$. The surface gap from centre $b=(x,y)$ to the nearest cushion is
+\[
+ g(b)=\max\{0,\min(x,W-x,y,H-y)-R\}.
+\]
+\sub{6.1\quad Does the ball have a potential pocket?}
+Take nominal pockets $\mathcal H=\{0,W\}\times\{0,H/2,H\}$. For pocket $h$ at distance $d=\norm{h-b}$ put $e=(h-b)/d$. At impact the cue centre must be $G=b-De$ to push the object towards $h$ in the absence of throw. Require $G$ inside $[26,1752]\times[26,3543]$ and every other object centre at least 51 mm from both $G$ and segment $[b,h]$. Ignoring current cue position, define
+\begin{equation}
+ A_b=\max_{h\ {\rm feasible}}e^{-d/4300}
+           (1-0.55e^{-g(b)/26}),\qquad\max\varnothing=0 .
+\end{equation}
+Thus $A_b=0$ denotes a blocked ball under this test. The cushion factor is 0.450, 0.798 and 0.926 at gaps of 0, 26 and 52 mm. Even a ball with $A_b>0$ may be inaccessible from the actual cue position.
+\sub{6.2\quad Quantifying a pack}
+Of $m$ visible reds, let $B$ have zero access. Among $M$ visible object balls let $T$ have centres less than 53 mm from a cushion. Define $C$ as the number of reds within 88 mm of another red divided by $\max(1,m)$. Write $[x]_a^b=\min(b,\max(a,x))$. The congestion index is
+\begin{equation}
+ K=\left[0.44C+0.32\frac{B}{\max(1,m)}
+               +0.24\frac{T}{\max(1,M)}\right]_0^1 .
+\end{equation}
+The three fractions measure local crowding, blocked routes and cushion proximity. These weights sum to one. Equal $K$ can hide different layouts, so first-stroke geometry is preserved separately. Congestion affects future opportunities and defensive reply risk.
+\sub{6.3\quad Which colour connects the break?}
+For each visible colour of value $v=2,\ldots,7$, let $N_v$ count visible reds within 95 mm. The distribution for future free colour choices is
+\[
+ w_v=(0.055+A_v)e^{0.46v-0.9N_v},\qquad
+ \Prb(Y=v)=w_v/\sum_j w_j .
+\]
+Taking log ratios gives $\log(w_v/w_j)=\log[(0.055+A_v)/(0.055+A_j)]+0.46(v-j)-0.9(N_v-N_j)$. One extra point multiplies weight by 1.58, one extra neighbour by 0.41. The floor allows for later changes. When available the first stroke uses its chosen colour directly.
+
+\topic{07}{Direct pots and conditional accuracy}{ATTACK}
+Let $c$ be the cue centre, $\ell=\norm{G-c}$ and $u=(G-c)/\ell$. Require $u^\top e>0$. The cut angle in degrees is $\alpha=(180/\pi)\arccos(u^\top e)$, with zero for a straight pot.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\coordinate (C) at (0,0);\coordinate (G) at (6,0);\coordinate (B) at (6.866,.5);\coordinate (H) at (10.85,2.8);
+\draw[dashed,Muted] (C)--(8.7,0);
+\draw[flow] (.52,0)--(5.44,0) node[midway,below] {$\ell$};
+\draw[fill=Pale,draw=Pine] (C) circle (.5);
+\draw[dashed,Pine] (G) circle (.5);
+\draw[fill=Clay,draw=Clay] (B) circle (.5);
+\draw[Ink] (G)--(B);
+\draw[flow] (7.30,.75)--(H) node[midway,above] {$d$};
+\fill[Ink] (H) circle (.14);
+\draw[Clay,thick] (7.45,0) arc (0:30:1.45);
+\node at (7.86,.43) {$\alpha$};
+\node[lab,below] at (C) [yshift=-5mm] {Cue $c$};
+\node[lab,below] at (G) [yshift=-5mm] {Ghost centre $G$};
+\node[lab,above] at (B) [yshift=5mm] {Object $b$};
+\node[lab,right] at (H) {Pocket $h$};
+\draw[draw=Muted,fill=Soft] (3.55,1.27) circle (.5);
+\draw[<->,Muted] (3.55,0)--(3.55,1.27) node[midway,left] {$D+\delta$};
+\node[lab,above] at (3.55,1.77) {Obstacle};
+\end{tikzpicture}
+\end{center}
+\capn{Figure 2. Clearance measures the shortest centre-to-segment distance less one diameter. The ghost centre is where the cue centre must be at first contact.}
+\sub{7.1\quad Two corridors and the backswing}
+For obstacle $z$ and segment $[x,y]$, minimise $\norm{z-x-t(y-x)}^2$ on $0\le t\le1$. Vanishing derivative gives $t=[(z-x)^\top(y-x)/\norm{y-x}^2]_0^1$ after projection to the interval. Take the minimum distance to either $[c,G]$ or $[b,h]$ across other balls and subtract $D$ to obtain $\delta$. Reject $\delta<-1$ mm or $G$ outside the centre limits of Section 6.
+
+For balls behind the cue, project $z-c$ onto $-u$ to obtain axial distance $x_j$ and absolute perpendicular offset $y_j$. Over $0<x_j<330$ and $y_j<38$ take $J=\max_j(1-y_j/38)e^{-x_j/190}$, with empty maximum zero.
+\sub{7.2\quad Route ranking and probability}
+Write $\sigma(z)=1/(1+e^{-z})$. A candidate costs
+\begin{equation}
+\begin{split}
+ K_h={}&1.55e^{-\max(0,\delta)/12}+0.35(\ell/1500)^2+1.10\ell/1000\\
+ &+1.22d/1000+3.10(\alpha/65)^{1.7}+0.65e^{-g(b)/37}+1.40J .
+\end{split}
+\end{equation}
+Minimise $K_h$ for reds or a specified ball. For a free choice maximise $(10+v)\sigma(5.15-K_h)$, allowing ten points of continuation value. After selection the baseline conditional accuracy is
+\[
+ p_0=[\sigma(5.15-K_h-0.72e^{-g(c)/24})]_{0.025}^{0.994}.
+\]
+In the interior, $\log[p_0/(1-p_0)]$ equals the sigmoid argument. Increasing cost by one multiplies success odds by $e^{-1}$. Without a direct route the fallback is $p_0=0.08$.
+
+\topic{08}{First contact and one-cushion escapes}{VISIBILITY}
+\sub{8.1\quad Solving for first contact}
+Let a cue centre move along the ray $x+tv$, where $\norm v=1$, towards an object centred at $b$. Put $z=b-x$. Contact means $\norm{tv-z}^2=D^2$. Expansion yields $t^2-2ht+\norm z^2-D^2=0$ with $h=z^\top v$. Since $\norm z^2=h^2+(z_1v_2-z_2v_1)^2$, the smaller root and exceptional cases are
+\begin{equation}
+ H_c=D^2-(z_1v_2-z_2v_1)^2,\quad
+ t(x,v,b)=\begin{cases}
+ +\infty & h\le0\ \text{or}\ H_c<0,\\
+ \max(0,h-\sqrt{H_c}) & \text{otherwise}.
+ \end{cases}
+\end{equation}
+The zero floor protects against slightly overlapping observations.
+\sub{8.2\quad Seeing an edge}
+At distance $\ell_i=\norm{b_i-c}$, tangency requires $\ell_i\sin\gamma_i=D$. For each legal object $i$, sample 31 directions from the resulting cone,
+\[
+ \theta_{ij}=\arg(b_i-c)+0.997\frac{j}{15}\arcsin\min(1,D/\ell_i),
+ \qquad j=-15,\ldots,15 .
+\]
+Reject infinite contact time, any other ball hit earlier than $t_i-1$ mm, or contact outside the centre bounds by over 2 mm. If $n_i$ directions survive, the visible and fully visible counts are $\sum_i\ind(n_i>0)$ and $\sum_i\ind(n_i=31)$. Define $\beta=\max_i n_i/31$ and $d_*=\min_i\ell_i$. A hidden centre need not rule out contact with the edge.
+\sub{8.3\quad Unfolding a cushion}
+When $\beta=0$, reflect the target in each centre boundary $x_k=r$, $r\in\{R,B_k-R\}$ for $B=(1778,3569)$. The reflected coordinate is $b'_k=2r-b_k$. Aim along $v=(b'-c)/\norm{b'-c}$. The rail intersection occurs at $t=(r-c_k)/v_k$. Reflection preserves the tangential component and reverses the normal component, so the folded path points towards $b$.
+
+Require $0<t<\norm{b'-c}-D$, two clear segments, 75 mm corner clearance and at least 65 mm separation from the middle pocket on a long rail. With $q_c=e^{-g(c)/28}$ the baseline foul prior is
+\begin{equation}
+ f_0=\left[\begin{cases}
+ 0.013+0.021q_c+0.078(1-\beta)^2+0.010d_*/3000 & \beta>0,\\
+ 0.17 & \text{only a bank found},\\
+ 0.40 & \text{no route found}
+ \end{cases}\right]_{0.012}^{0.55}.
+\end{equation}
+If no legal object is detected the safety evaluation is unavailable. Otherwise moving 28 mm off the cushion reduces its direct-route penalty from 2.10 to 0.77 percentage points.
+
+\topic{09}{Collision mechanics and the leave}{SAFETY}
+\sub{9.1\quad Dividing the travel budget}
+At contact let $x_*$ be the cue centre and $N=(b-x_*)/\norm{b-x_*}$. In an ideal elastic collision of equal masses, the initially stationary object receives the normal component $\eta N$ with $\eta=v^\top N$. The cue ball retains $w=v-\eta N$. Orthogonality gives $\norm w^2+\eta^2=1$. With constant deceleration, integrating $v\,\mathrm dv=-a\,\mathrm dx$ gives stopping distance $v_0^2/(2a)$. The nominal travel budget $L_0$ therefore splits into
+\begin{equation}
+ L_c=L_0\norm w^2,\qquad L_b=L_0\eta^2,\qquad L_c+L_b=L_0.
+\end{equation}
+The cue travels along $w/\norm w$ unless $\norm w\le0.001$, when it stops. The object travels along $N$. For a bank, reflect the incoming ray before contact.
+\par\centerline{\begin{tikzpicture}[x=39mm,y=39mm]
+\definecolor{bwhite}{HTML}{FFFFF7}
+\definecolor{bred}{HTML}{D72B2F}
+\definecolor{bblack}{HTML}{111719}
+\definecolor{bbrown}{HTML}{89502F}
+\definecolor{byellow}{HTML}{FFCA35}
+\definecolor{bgreen}{HTML}{19904B}
+\definecolor{bblue}{HTML}{2158CE}
+\definecolor{bpink}{HTML}{FF91B5}
+\fill[Ink,rounded corners=3pt] (-.057,-.057) rectangle (3.626,1.835);
+\fill[Pine] (0,0) rectangle (3.569,1.778);
+\draw[white!46!Pine] (.737,0)--(.737,1.778) (.737,1.181) arc (90:270:.292);
+\fill[black] (0, 0) circle (.045);
+\fill[black] (0, 1.778) circle (.045);
+\fill[black] (1.7845, 0) circle (.045);
+\fill[black] (1.7845, 1.778) circle (.045);
+\fill[black] (3.569, 0) circle (.045);
+\fill[black] (3.569, 1.778) circle (.045);
+\draw[white,thick,->] (2.67700,1.46700)--(2.60304,0.85511)--(1.41025,0.02625)--(1.32914,0.08262);
+\draw[byellow,thick,->] (2.63300,0.81200)--(3.17901,0.02625)--(3.54275,0.54969)--(3.53557,0.56002);
+\filldraw[fill=bpink,draw=black!40,line width=.2pt] (2.90500,0.85100) circle (.02625);
+\filldraw[fill=bwhite,draw=black!40,line width=.2pt] (2.67700,1.46700) circle (.02625);
+\filldraw[fill=bbrown,draw=black!40,line width=.2pt] (0.72700,0.88000) circle (.02625);
+\filldraw[fill=byellow,draw=black!40,line width=.2pt] (0.72600,0.59400) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.79900,0.73500) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.63300,0.81200) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.79100,0.92500) circle (.02625);
+\filldraw[fill=bblue,draw=black!40,line width=.2pt] (1.78200,0.88400) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.88700,1.00800) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.88500,0.81000) circle (.02625);
+\filldraw[fill=bgreen,draw=black!40,line width=.2pt] (0.71500,1.18200) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.76100,0.83100) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.97000,0.78600) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (3.51700,1.29400) circle (.02625);
+\filldraw[fill=bblack,draw=black!40,line width=.2pt] (3.29800,0.88500) circle (.02625);
+\filldraw[fill=bred,draw=black!40,line width=.2pt] (2.90400,0.74600) circle (.02625);
+\end{tikzpicture}}
+\capn{Figure 3. A candidate safety at position 11. The white and yellow paths trace the simulated cue and struck red. This is a proposed leave before the stroke. Section 19 evaluates the observed leave.}
+\sub{9.2\quad Truncation and reply risk}
+Each segment ends at the nearest rail, secondary contact or exhaustion of travel. A rail hit reverses the normal velocity and multiplies remaining travel by 0.61. The pocket zones extend 62 mm from corners and 48 mm either side of the middle pocket. Stop after five segments, below 0.1 mm of travel or on secondary contact. The last event sets $I_b=1$.
+
+A cue scratch or failed first contact counts as a miss. An object potted or final separation below $D-2$ is excluded at screening and assigned risk 0.55 under perturbation. Otherwise update the two moving balls only. The opponent addresses a red if any remain, yellow after an expired colour choice, or the unchanged clearance target. For the opponent's basic attack and pot probabilities of Sections 7 and 11 the risk is
+\[
+ r=[(1-0.36I_b)a_0^{\rm opp}p_0^{\rm opp}+0.18I_b]_0^1 .
+\]
+A secondary collision shrinks the estimate 36\% towards 0.50.
+
+\topic{10}{Robustness to errors of aim and pace}{SAFETY}
+\sub{10.1\quad Screening possible safeties}
+For each visible legal ball retain the first clear ray and clear rays with $j$ divisible by five or $|j|\in\{11,13\}$. If none are visible use the one-cushion pool. For a pool of size $H$, take $J=\min(H,32)$ evenly indexed candidates $\lfloor iH/J\rfloor$ for $0\le i<J$. Each receives three travel budgets of 540, 1,730 and 3,650 mm. At most 96 unperturbed trials result.
+
+After invalid trials and misses are removed, rank by increasing $r+0.55\kappa^6$, where $\kappa=|j|/15$ for direct contact and zero for a bank. Retain the top 12 plus any distinct candidates from the first five satisfying $\kappa\le0.67$. The sixth power protects the initial shortlist against extremely thin contacts while barely affecting thicker hits.
+\sub{10.2\quad A discrete error distribution}
+Let $\sigma_\theta=(0.0024+0.0016q_c)(1+\ind(\beta=0))$ radians. For each shortlisted action $d$, apply the uniform product of two finite grids
+\begin{align}
+ \theta'&=\theta+\sigma_\theta z,\qquad z\in\{-1.6,-0.65,0,0.65,1.6\},\\
+ L'_0&=L_0u,\qquad u\in\{0.85,1,1.15\}.
+\end{align}
+There are 15 equally weighted trials. Write $M_d$ for misses and $\mathcal H_d$ for non-misses. Treating the baseline foul as a first failure mode, execution succeeds only if it survives that mode and the perturbation. Thus $1-e_d=(1-f_0)(1-M_d/15)$. The model shrinks mean risk on non-misses towards a pack-dependent baseline,
+\begin{align}
+ e_d&=f_0+(1-f_0)M_d/15,\\
+ \rho_d&=\left[0.81\frac{\sum_{i\in\mathcal H_d}r_i}{\max(1,15-M_d)}
+       +0.19(0.38-0.16K)\right]_0^1 .
+\end{align}
+\sub{10.3\quad Combining legal execution and the opponent's reply}
+A successful safety must avoid an error and deny an immediate scoring reply. Conditional multiplication gives
+\[
+ F_d=(1-e_d)(1-\rho_d),\qquad F=\max_d F_d .
+\]
+Here $\rho_d$ is conditional on execution. The product does not assume unconditional independence. If no valid trial survives, use $e=f_0$ and $\rho=0.39$ with direct visibility or 0.54 otherwise. This fallback has no drawn path.
+\note{At position 11, $e=1.4683\%$, $\rho=6.7326\%$ and $F=91.8979\%$. Holding reply risk fixed, one extra miss reduces success by $(1-f_0)(1-\rho)/15$, about 6.13 percentage points. Near a boundary the finite grid can materially affect rankings.}
+
+\topic{11}{Attack choice and missing reds}{DECISION}
+\sub{11.1\quad Separating willingness from accuracy}
+Write $\Delta=L-R$ for the left lead. Use $F=0.60$ if no safety estimate exists. Given a viable pot, the baseline and adjusted probabilities of attacking are
+\begin{align}
+ a_0&=[(p_0-0.12)/0.65]_{0.05}^{0.985},\\
+ a_1&=\left[a_0+0.23(0.65-F)
+    +0.12\left[\frac{-s\Delta}{8n+27}\right]_{-0.7}^{0.9}\right]_{0.03}^{0.988}.
+\end{align}
+Before clipping, increasing safety success by 0.10 decreases willingness by 0.023. The deficit term is positive for a trailing striker and zero when the striker is unknown. With no route take $a_0=a_1=0.10$ and $p_0=0.08$. The outlook shows attack above 0.66, safety below 0.34 and either otherwise.
+\sub{11.2\quad An unobserved ball can be a blocker}
+Suppose a red is on and the inferred count $n$ exceeds the visible count $m$ by $h=n-m$. Of the visible reds, let $k$ lie within 205 mm of the chosen red, counting itself. A narrow route near a cluster receives a larger discount. For an available route set
+\begin{equation}
+ U=\left[\frac{h\max(k-1,0)}4
+       \left[\frac{34-\delta}{20}\right]_0^1\right]_0^1,\quad
+ p_1=p_0(1-0.47U),\quad a_2=a_1(1-0.63U).
+\end{equation}
+For $\delta\ge34$ mm or $k=1$, the penalty vanishes. For $\delta\le14$ mm the clearance effect saturates. Without a route let $U=0$.
+\sub{11.3\quad An unobserved ball can also be a target}
+Model an alternative opportunity as a latent event with probability $\lambda=1-0.93^{\min(3,h)}$. This equals the chance of at least one success in up to three hypothetical trials with individual probability 0.07. The alternative sets attack probability 0.57 and conditional accuracy 0.47. Summing attack mass and joint attack-and-pot mass separately gives
+\begin{align}
+ a&=(1-\lambda)a_2+\lambda(0.57),\\
+ ap&=(1-\lambda)a_2p_1+\lambda(0.57)(0.47),\\
+ p&=p_1+\frac{\lambda(0.57)}a(0.47-p_1).
+\end{align}
+The last equation follows by subtracting $ap_1$ and dividing by $a$. The mixture weight conditional on attacking is $\lambda(0.57)/a$. Simply averaging conditional accuracies would give the wrong joint probability. No coordinates are imputed. With a complete count or a colour on, $a=a_1$ and $p=p_0$.
+
+\topic{12}{A stochastic scoring process}{TRANSITIONS}
+\sub{12.1\quad What one path remembers}
+Conditional on the initial geometry and target branch, record the state before simulated stroke $j$ as
+\[
+ X_j=(n,\phi,\Delta,s,v,I,\tau,r).
+\]
+Here $\phi=0$ means a red is on, $\phi=1$ denotes a free choice of colour after a red, and $\phi=2,\ldots,7$ denotes ordered clearance. The count $v$ records consecutive scoring strokes in this simulated visit. The indicator $I$ says the first visit is still in progress. The last handover came from a failed attack ($\tau=+1$) or safety ($\tau=-1$). The one-use reply risk is $r$. Initialise $v=\tau=0$, $I=1$, $r=\varnothing$.
+
+The first stroke uses measured geometry. Later strokes use Section 13. After drawing any opportunity state, sample an attack $A$ with probability $a$. Conditional on an attack, sample a pot with probability $\tilde p=[p+s b]_{0.015}^{0.997}$, where $b=0$ in the baseline.
+\sub{12.2\quad Successful strokes}
+A pot worth $y$ gives $\Delta'=\Delta+sy$, $v'=v+1$, $s'=s$. The signed lead lets a single transition handle either player. A colour nominated while reds remain is a free-choice phase.
+\par\begin{tabularx}{\linewidth}{@{}lYll@{}}\toprule
+Phase & Value $y$ & New reds & New phase\\\midrule
+$\phi=0$ & One & $n-1$ & 1\\
+$\phi=1$ & Selected first colour if known, otherwise sample by $w_v$ & $n$ & 0 if $n>0$, else 2\\
+$2\le\phi<7$ & $\phi$ & 0 & $\phi+1$\\
+$\phi=7$ & Seven & 0 & Terminal\\\bottomrule
+\end{tabularx}\par
+\sub{12.3\quad Non-scoring strokes and penalties}
+The conditional foul probability is 0.019 after a failed attack. For the first safety with an evaluation, take the selected error rate $e$. In the remaining safety cases use 0.09 if $\tau=-1$ and 0.034 otherwise. For foul indicator $J_f$ the update is
+\begin{equation}
+ \Delta'=\Delta-sJ_f\max(4,\phi),\quad s'=-s,\quad
+ v'=I'=0,\quad \tau'=2A-1 .
+\end{equation}
+The red count stays fixed. A free colour choice expires, so replace $\phi=1$ by 0 if reds remain or 2 otherwise. Other phases persist. The first evaluated safety sets the opponent's reply risk to 0.52 on a foul or $\rho$ on legal execution.
+
+For example, if the left player fails to pot blue in ordered clearance, an ordinary miss passes blue to the right player. A foul also reduces the left lead by five. The approximation omits free balls, requests to replay and exceptional respots.
+
+\topic{13}{Position control and incoming chances}{CONTINUATION}
+\sub{13.1\quad Approximating future layouts}
+The simulator retains initial congestion $K$, cushion count $T$, blocked colour values $\mathcal D$ and colour weights. It scales congestion by the fraction of reds remaining. Given initial count $n_0$, set
+\[
+ K'=K\frac{n}{\max(1,n_0)},\qquad
+ D_\phi=\begin{cases}
+ 0 & \phi=0,\\
+ |\mathcal D|/3 & \phi=1,\\
+ \ind(\phi\in\mathcal D) & \phi\ge2 .
+ \end{cases}
+\]
+Let $b_0=0.90,b_1=0.94,b_{2:7}=0.88$. For $v>0$ the probability of favourable position is
+\begin{equation}
+ k=\left[b_\phi-0.23K'-0.11D_\phi-0.035\min(3,T)+0.04\ind(v\ge2)\right]_{0.42}^{0.98}.
+\end{equation}
+One more blocked colour reduces the unclipped rate by $0.11/3$ in free choice. A fourth ball near a rail causes no additional direct $T$ penalty. The two-pot bonus is a prior on break continuity.
+\sub{13.2\quad The first reply to a safety}
+If $r$ is available, use it once and then erase it. Choose $a=0.12+0.88\sqrt r$ and $p=r/a$. Since $\sqrt r\ge r$ for $0\le r\le1$, $a\ge r$ ensures $p\le1$. The product reproduces risk $r$ before clipping or sensitivity shifts. The factorisation is a policy assumption. The product alone cannot identify both factors.
+\sub{13.3\quad All other future strokes}
+With no pending reply risk, draw one of the following opportunity states. Let $o$ denote the chance of an open table at a new visit.
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
+Visit & Position & Mass & $a$ & $p$\\\midrule
+Continuing & Favourable & $k$ & 0.985 & $0.958-0.06K'$\\
+Continuing & Difficult & $1-k$ & 0.58 & $0.43-0.13K'$\\
+Incoming & Open & $o$ & 0.92 & $0.86-0.11K'$\\
+Incoming & Restricted & $1-o$ & 0.31 & $0.39-0.10K'$\\\bottomrule
+\end{tabular*}\par
+Take $o=0.62$ after a failed attack, $o=0.12+0.18(1-K')$ after a safety, and $o=0.33$ if neither applies. Averaging the two continuing-visit rows gives
+\begin{equation}\label{eq:keep}
+ H(k,K')=k(0.985)(0.958-0.06K')+(1-k)(0.58)(0.43-0.13K').
+\end{equation}
+Hence $\partial H/\partial k=0.69423+0.0163K'>0$. A ten-point rise in favourable-position probability adds about seven percentage points to continuation, holding congestion fixed.
+
+\topic{14}{Scoring probabilities and shot grades}{CONDITIONING}
+\sub{14.1\quad Integrating over the target}
+Let $\pi_i$ be the probability that target branch $i$ applies, with $\pi_1=1$ if the target is known. Let $Y_1$ indicate that the striker scores now and $Y_2$ that the same player scores again on the following stroke. For the baseline define
+\[
+ m_i=\pi_i a_i[p_i]_{0.015}^{0.997},\qquad P_1=\Prb(Y_1=1)=\sum_i m_i .
+\]
+Let $E$ mean that a successful stroke leaves another ball to play. A final black in ordered clearance has no continuation. Given a pot, update $n,\phi$ by Section 12 and compute $k_i,K'_i$ at $v=1$. The posterior weight of an eligible branch is
+\[
+ \Prb(i\mid Y_1=1,E)=\frac{\ind(\phi_i\ne7)m_i}{\sum_{j:\phi_j\ne7}m_j}.
+\]
+Applying \eqref{eq:keep} conditionally gives
+\begin{equation}
+ P_{2|1}=\frac{\sum_{i:\phi_i\ne7}m_iH(k_i,K'_i)}
+                 {\sum_{i:\phi_i\ne7}m_i}.
+\end{equation}
+A zero denominator leaves continuation undefined. These local forecasts use exact sums even if few simulated paths convert. They describe the opportunity given play, including when a terminal approximation could end a simulated path early.
+\sub{14.2\quad Rating the last completed stroke}
+Only a confirmed outcome and a unique known current target qualify. An attack leaves the same striker at the table. For an eligible position let $Z\in\{0,1,2\}$ count consecutive future pots, capped at two. Since $Z=\ind(Z\ge1)+\ind(Z\ge2)$, $\E Z=P_1+P_1P_{2|1}$. Divide by two to measure the expected fraction converted. A safety instead leaves the opponent at the table. Its quality is the chance of denying a scoring reply.
+\begin{equation}
+ Q_{t-1}=100\begin{cases}
+ P_1(1+P_{2|1})/2 & \text{attack with a continuation estimate},\\
+ P_1 & \text{attack with no continuation estimate},\\
+ 1-P_1 & \text{scoreless handover}.
+ \end{cases}
+\end{equation}
+If $P_1=0.80$, raising continuation from 0.30 to 0.90 raises the attack grade from 52 to 76. The grade measures position left and contains no separate reward for a difficult preceding pot.
+\note{The safety preview $F$ includes execution risk before a stroke. The grade $100(1-P_1)$ uses the observed leave after it. Expected points refer to the current visit from now on. Following a handover they measure expected points conceded.}
+
+\topic{15}{Visit scores and frame value}{RECURSION}
+\sub{15.1\quad The score available after a handover}
+Pairing each red with black gives $8n$ and clearance adds $\sum_{j=2}^7 j=27$. After a red, an extra free colour may still score seven. During clearance subtract the triangular sum below the current ball. Hence
+\[
+ M(n,\phi)=\begin{cases}
+ 8n+27+7\ind(\phi=1) & \phi<2,\\
+ 28-\phi(\phi-1)/2 & 2\le\phi\le7.
+ \end{cases}
+\]
+Let $M_r=M(n,0)$ if $\phi=1$ and $M_r=M(n,\phi)$ otherwise. Define $M_*=M_r$ if $s\Delta>0$, else $M$. Going clear requires $|\Delta|>M_*$ strictly. The display takes the largest applicable threshold across uncertain targets. The first visit counts as clear if $s_0\Delta>M_r$ while it continues or the starter pots the final black to lead. An already clear starter counts once.
+\sub{15.2\quad Visit score distribution}
+Let $B$ sum future pots by the starting player until the first handover or terminal event, excluding penalties. With $G_x(z)=\E[z^B\mid x]$, let $q_y(x)$ be the probability of a pot worth $y$ and $x_y$ the state after that pot. For an active visit,
+\begin{equation}
+ G_x(z)=1-\sum_y q_y(x)+\sum_y q_y(x) z^yG_{x_y}(z).
+\end{equation}
+The first term contributes zero points. Set $G=1$ on termination and average over any post-pot state uncertainty. Differentiating at one gives $\E[B\mid x]=\sum_y q_y(x)(y+\E[B\mid x_y])$. The coefficient of $z^j$ is the probability of scoring $j$. The forecast uses simulated paths.
+
+An independent finite sum checks the visit calculation. After $v$ successive pots, phase and red count are fixed for a given starting phase, regardless of colour values. Let $m_v(b)$ be the surviving mass at $b$ points, $m_0(0)=1$. Move $m_v(b)q_y$ to $m_{v+1}(b+y)$, accumulating $m_v(b)(1-\sum_y q_y)$ at final score $b$. At a terminal state collect all remaining mass. A clear lead persists through further pots because the reply ceiling cannot rise. Hence one can also count clear probability at visit termination, before any handover penalty.
+\sub{15.3\quad Stopping and the value recursion}
+For surplus $u=|\Delta|-M_*>0$, if the first visit has ended or the striker trails, terminate with trailing-player win probability $0.105(0.19)^{\lceil u/4\rceil-1}e^{-0.08u}$. This empirical tail approximates recovery through penalties. A leading starter still scoring continues to build $B$. After the final black or 110 strokes, award the lead and split a tie equally.
+
+Let $d$ denote attack or safety, $\pi_j$ the action policy and $P_j$ the transition kernel, conditional on opportunity $U_j$. Let $V_{110}$ be the terminal left-win probability. Conditioning successively on opportunity, action and successor gives
+\begin{equation}
+ V_j(x)=\E_{U_j\mid x}\!\left[\sum_d\pi_j(d\mid x,U_j)
+       \sum_{x'}P_j(x'\mid x,d,U_j)V_{j+1}(x')\right].
+\end{equation}
+Terminal states retain their values. All weights form probability distributions, so backward induction preserves $0\le V_j\le1$. Splitting attack into success and failure recovers \eqref{eq:value}.
+
+\topic{16}{Simulation, fair odds and sensitivity}{ESTIMATION}
+\sub{16.1\quad Monte Carlo estimators}
+Draw $N=5{,}000$ paths from the baseline. Let $W_j$ indicate a left win, $B_j$ the visit score, and $C_j$ the first-visit clear event. With $w=\sum_j W_j$, estimate
+\begin{align}
+ \widehat V_L&=\frac{w+1/2}{N+1},\qquad \widehat V_R=1-\widehat V_L,\\
+ \widehat{\E B}&=\frac{\sum_j B_j}{N},\quad
+ \widehat{\Prb}(B\ge x)=\frac1N\sum_j\ind(B_j\ge x),\quad
+ \widehat P_{\rm clear}=\frac1N\sum_j C_j .
+\end{align}
+The dashboard uses $x=20$. The win estimate adds half a success and half a failure. Equivalently, a binomial likelihood $v^w(1-v)^{N-w}$ times a density proportional to $[v(1-v)]^{-1/2}$ yields a beta density with parameters $w+1/2,N-w+1/2$. Its mean is the displayed estimate. This identity explains the smoothing of simulated counts.
+
+Under independent Bernoulli draws of model probability $V$, the smoothed estimator has bias $(1/2-V)/(N+1)$ and variance $NV(1-V)/(N+1)^2$. The standard error is bounded by $\sqrt N/[2(N+1)]$, about 0.71 percentage points. This measures sampling variation only. Each run restarts at seed 3269871, uses $z_{k+1}=(1664525z_k+1013904223)\bmod 2^{32}$, and consumes $z_{k+1}/2^{32}$ as a uniform variate.
+\sub{16.2\quad Interpreting the dashboard}
+For decimal return $O$ including a unit stake, the expected net payoff is $V(O-1)-(1-V)=VO-1$. Equating it to zero gives $O_i=1/\widehat V_i$. These are model prices without margin. No bookmaker quote enters. Probabilities below 0.001 or above 0.995 display odds $>1000$ or $<1.01$. The change is $100(\widehat V_{L,t}-\widehat V_{L,t-1})$ percentage points, hidden after a gap.
+
+Run another 1,500 paths at each $b=\pm0.04$, shifting the two players' pot probabilities in opposite directions. The extrema across the baseline and both runs describe sensitivity to these assumptions. They carry no confidence coverage guarantee.
+The display marks the cue ball as on a cushion for gaps below 5 mm. Unknown turn, multiple target options, conflicting red counts, missing footage and inferred states prompt review. The interface reports the leader in place of the clear probability once the lead crosses the threshold.
+\sub{16.3\quad Forcing the opening action}
+With a known striker, unique target, candidate pot, simulated safety trace and no clear lead or custom scenario, force $a=1$ and $a=0$ for the first stroke only, using 2,500 paths each. In the striker perspective $V^{(s)}=(1-s)/2+sV_L$, compare $V^{(s)}_S-V^{(s)}_A$. The dashboard treats magnitudes below 0.025 as close. Both branches follow the same subsequent policy. This compares model actions and gives no causal guarantee for a real player.
+
+\topic{17}{From coordinates to the next pot}{WORKED EXAMPLE}
+\sub{17.1\quad Trump leads 34--0}
+At 244.3 seconds, Judd Trump has just potted blue and is on a red. Nine reds are detected and ten are inferred. The opening illustration shows the chosen route from five feasible ball--pocket pairs. Section 7 gives, in millimetres,
+\begin{align*}
+ c&=(1467,2677),& b&=(1008,2887),&h&=(0,3569),\\
+ G&=(1051.48,2857.58),& \ell&=453.06,& d&=1217.04 .
+\end{align*}
+The cut angle is $10.592^\circ$, cue gap 284.75 mm, object gap 655.75 mm and backswing obstruction $J=0$. The narrowest gap is only 3.160 mm. Its cost $1.55\exp(-3.160/12)=1.191$ exceeds the linear cue-distance term $1.10(0.453)=0.498$.
+\[
+ z=5.15-K_h-0.72e^{-284.75/24}=1.8018,\qquad
+ p_0=\frac1{1+e^{-z}}=0.85837,\quad a_0=0.985.
+\]
+\sub{17.2\quad The pack and the missing red}
+Three visible reds have close neighbours and three have no direct pocket. One of 15 visible object balls is near a cushion. The resulting congestion is
+\[
+ K=0.44(3/9)+0.32(3/9)+0.24(1/15)=0.26933.
+\]
+Pink is the only blocked colour. Normalising the future colour weights gives 5.24\%, 8.32\%, 12.58\%, 21.08\%, 0.35\% and 52.42\% in ascending point order from yellow through black.
+
+Take $F=0.91898$ from Section 18. There are $k=3$ reds within 205 mm of the selected ball, counting itself, and $h=1$ red is missing. Substitution into Section 11 yields
+\begin{align*}
+ a_1&=0.985+0.23(0.65-0.91898)-0.12(34/107)=0.88500,\\
+ U&=1(3-1)/4=0.5,\qquad \lambda=0.07,\\
+ a_2&=0.88500(1-0.63U)=0.60623,\qquad p_1=0.85837(1-0.47U)=0.65666,\\
+ a&=0.93a_2+0.07(0.57)=0.60369,\\
+ P_1&=0.93a_2p_1+0.07(0.57)(0.47)=0.38897,\qquad p=P_1/a=0.64432.
+\end{align*}
+\sub{17.3\quad Grading the previous blue}
+If Trump pots the red, $K'=0.26933(9/10)=0.2424$. The probability of good position on a colour is $0.94-0.23(0.2424)-0.11/3-0.035=0.81258$. Equation \eqref{eq:keep} gives continuation of 79.85\%. The chance of two consecutive pots is $0.38897(0.79845)=31.06\%$. The previous blue receives an attack grade of $100(0.38897+0.31057)/2=\mathbf{34.98}$ out of 100.
+
+\topic{18}{From safety risk to the frame forecast}{WORKED EXAMPLE}
+\sub{18.1\quad The safety available before the stroke}
+At position 11, five of nine detected reds are directly visible, four fully. The nearest lies 504.76 mm away and $\beta=1$. Hence
+\[
+ f_0=0.013+0.021e^{-284.75/28}+0.010(504.76/3000)=0.01468 .
+\]
+There are 96 valid screening trials. The selected option in Figure 3 has no misses under the 15 perturbations, giving $e=f_0$. Mean reply risk on non-misses is about 0.00409. Applying the shrinkage in Section 10,
+\[
+ \rho\simeq0.81(0.00409)+0.19(0.38-0.16K)=0.06733,\quad
+ F=(1-e)(1-\rho)=91.90\%.
+\]
+\sub{18.2\quad Points still to come on this visit}
+\par\centerline{\begin{tikzpicture}[x=.198cm,y=1cm]
+\node[lab,left] at (0,0.00){0};
+\fill[Clay] (0,-0.15) rectangle (61.180,0.15);
+\node[lab,right] at (61.180,0.00){61.18\%};
+\node[lab,left] at (0,-0.62){1--7};
+\fill[Pine] (0,-0.77) rectangle (12.840,-0.47);
+\node[lab,right] at (12.840,-0.62){12.84\%};
+\node[lab,left] at (0,-1.24){8--19};
+\fill[Pine] (0,-1.39) rectangle (12.780,-1.09);
+\node[lab,right] at (12.780,-1.24){12.78\%};
+\node[lab,left] at (0,-1.86){20--39};
+\fill[Pine] (0,-2.01) rectangle (8.240,-1.71);
+\node[lab,right] at (8.240,-1.86){8.24\%};
+\node[lab,left] at (0,-2.48){40--59};
+\fill[Pine] (0,-2.63) rectangle (2.700,-2.33);
+\node[lab,right] at (2.700,-2.48){2.70\%};
+\node[lab,left] at (0,-3.10){60--107};
+\fill[Pine] (0,-3.25) rectangle (2.260,-2.95);
+\node[lab,right] at (2.260,-3.10){2.26\%};
+\end{tikzpicture}}
+\capn{Figure 4. Future points at position 11. Each bar gives probability mass in a score interval across 5,000 paths. The intervals have different widths.}
+Zero points occur on 3,059 paths, combining deliberate safeties and failed attacks. The frequency of scoring at least once is $1941/5000=38.82\%$, close to the analytic 38.90\%. The 10th, 50th and 90th percentiles are 0, 0 and 25 points. The high tail explains the positive mean despite a median of zero.
+\begin{align*}
+ \widehat{\E B}&=35781/5000=7.1562,\qquad
+ \widehat{\Prb}(B\ge20)=660/5000=13.20\%,\\
+ \widehat P_{\rm clear}&=345/5000=6.90\%.
+\end{align*}
+The independent summation in Section 15 gives a mean of 7.167227062, $\Prb(B\ge20)=0.131254712$ and $\Prb(\mathrm{clear})=0.068690736$. The simulated mean differs by 0.0110 points against a model standard error of 0.2146. This checks only the visit, conditional on the same opening probabilities.
+
+The separate project records the finite sum in \texttt{docs/visit-check.csv}. It can be verified with \texttt{node scripts/visit-check.mjs -{}-check}.
+\sub{18.3\quad Why the leader retains a substantial advantage}
+Failing to go clear on this visit leaves the possibility of scoring later. Across all visits Trump wins 3,701 paths, giving
+\[
+ \boxed{\widehat V_T=3701.5/5001=74.02\%,\qquad \widehat V_W=25.98\%.}
+\]
+The model prices are 1.35 and 3.85. Sensitivity runs yield 831 and 1,292 wins in 1,500 paths each, a smoothed range of 55.40\% to 86.11\%. Forcing attack and safety gives 1,886 and 1,803 wins in 2,500 paths each. The resulting 75.43\% and 72.11\% favour attack by 3.32 points under the assumed policy.
+
+\topic{19}{How value moves at a fixed score}{REPLAY}
+\par\centerline{\begin{tikzpicture}[x=.464cm,y=.049cm]
+\draw[Rule] (0,0) -- (30,0);\node[lab,left] at (0,0){0\%};
+\draw[Rule] (0,25) -- (30,25);\node[lab,left] at (0,25){25\%};
+\draw[Rule] (0,50) -- (30,50);\node[lab,left] at (0,50){50\%};
+\draw[Rule] (0,75) -- (30,75);\node[lab,left] at (0,75){75\%};
+\draw[Rule] (0,100) -- (30,100);\node[lab,left] at (0,100){100\%};
+\node[lab,below] at (0,-2){1};
+\node[lab,below] at (5,-2){6};
+\node[lab,below] at (10,-2){11};
+\node[lab,below] at (15,-2){16};
+\node[lab,below] at (20,-2){21};
+\node[lab,below] at (25,-2){26};
+\node[lab,below] at (30,-2){31};
+\draw[Pine,line width=1pt] (0,56.0188)--(1,56.5787)--(2,59.1182)--(3,60.4179)--(4,62.0776)--(5,64.1972)--(6,64.3371)--(7,70.9158)--(8,72.4955)--(9,74.8550)--(10,74.0152)--(11,71.6357)--(12,70.9558)--(13,61.5577)--(14,58.1584)--(15,55.6789)--(16,79.1342)--(17,79.6141)--(18,82.4335)--(19,81.9736)--(20,86.3127)--(21,86.3727)--(22,89.7720)--(23,91.7117)--(24,93.0714)--(25,96.4507)--(26,99.0302)--(27,99.9300)--(28,99.9900)--(29,99.9900)--(30,99.9900);
+\fill[Pine] (0,56.0188) circle [radius=1.45pt];
+\fill[Pine] (1,56.5787) circle [radius=1.45pt];
+\fill[Pine] (2,59.1182) circle [radius=1.45pt];
+\fill[Pine] (3,60.4179) circle [radius=1.45pt];
+\fill[Pine] (4,62.0776) circle [radius=1.45pt];
+\fill[Pine] (5,64.1972) circle [radius=1.45pt];
+\fill[Pine] (6,64.3371) circle [radius=1.45pt];
+\fill[Pine] (7,70.9158) circle [radius=1.45pt];
+\fill[Pine] (8,72.4955) circle [radius=1.45pt];
+\fill[Pine] (9,74.8550) circle [radius=1.45pt];
+\fill[Pine] (10,74.0152) circle [radius=1.45pt];
+\fill[Pine] (11,71.6357) circle [radius=1.45pt];
+\fill[Pine] (12,70.9558) circle [radius=1.45pt];
+\fill[Pine] (13,61.5577) circle [radius=1.45pt];
+\fill[Pine] (14,58.1584) circle [radius=1.45pt];
+\fill[Pine] (15,55.6789) circle [radius=1.45pt];
+\fill[Pine] (16,79.1342) circle [radius=1.45pt];
+\fill[Pine] (17,79.6141) circle [radius=1.45pt];
+\fill[Pine] (18,82.4335) circle [radius=1.45pt];
+\fill[Pine] (19,81.9736) circle [radius=1.45pt];
+\fill[Pine] (20,86.3127) circle [radius=1.45pt];
+\fill[Pine] (21,86.3727) circle [radius=1.45pt];
+\fill[Pine] (22,89.7720) circle [radius=1.45pt];
+\fill[Pine] (23,91.7117) circle [radius=1.45pt];
+\fill[Pine] (24,93.0714) circle [radius=1.45pt];
+\fill[Pine] (25,96.4507) circle [radius=1.45pt];
+\fill[Pine] (26,99.0302) circle [radius=1.45pt];
+\fill[Pine] (27,99.9300) circle [radius=1.45pt];
+\fill[Pine] (28,99.9900) circle [radius=1.45pt];
+\fill[Pine] (29,99.9900) circle [radius=1.45pt];
+\fill[Pine] (30,99.9900) circle [radius=1.45pt];
+\draw[Clay,line width=1pt] (0,76.5315)--(1,85.9310)--(2,80.0200)--(3,88.1770)--(4,82.7786)--(5,88.4998)--(6,58.6340)--(7,86.4411)--(8,80.9380)--(9,87.0115)--(10,38.8970)--(11,1.9434)--(12,5.5407)--(13,71.3763)--(14,88.9443)--(15,95.1003)--(16,94.0266)--(17,86.6610)--(18,92.8932)--(19,79.0346)--(20,85.3188)--(21,78.4696)--(22,83.1837)--(23,83.9987)--(24,80.9251)--(25,71.5814)--(26,81.6094)--(27,79.8206)--(28,86.5935)--(29,76.8689)--(30,77.9956);
+\fill[Clay] (0,76.5315) circle [radius=1.45pt];
+\fill[Clay] (1,85.9310) circle [radius=1.45pt];
+\fill[Clay] (2,80.0200) circle [radius=1.45pt];
+\fill[Clay] (3,88.1770) circle [radius=1.45pt];
+\fill[Clay] (4,82.7786) circle [radius=1.45pt];
+\fill[Clay] (5,88.4998) circle [radius=1.45pt];
+\fill[Clay] (6,58.6340) circle [radius=1.45pt];
+\fill[Clay] (7,86.4411) circle [radius=1.45pt];
+\fill[Clay] (8,80.9380) circle [radius=1.45pt];
+\fill[Clay] (9,87.0115) circle [radius=1.45pt];
+\fill[Clay] (10,38.8970) circle [radius=1.45pt];
+\fill[Clay] (11,1.9434) circle [radius=1.45pt];
+\fill[Clay] (12,5.5407) circle [radius=1.45pt];
+\fill[Clay] (13,71.3763) circle [radius=1.45pt];
+\fill[Clay] (14,88.9443) circle [radius=1.45pt];
+\fill[Clay] (15,95.1003) circle [radius=1.45pt];
+\fill[Clay] (16,94.0266) circle [radius=1.45pt];
+\fill[Clay] (17,86.6610) circle [radius=1.45pt];
+\fill[Clay] (18,92.8932) circle [radius=1.45pt];
+\fill[Clay] (19,79.0346) circle [radius=1.45pt];
+\fill[Clay] (20,85.3188) circle [radius=1.45pt];
+\fill[Clay] (21,78.4696) circle [radius=1.45pt];
+\fill[Clay] (22,83.1837) circle [radius=1.45pt];
+\fill[Clay] (23,83.9987) circle [radius=1.45pt];
+\fill[Clay] (24,80.9251) circle [radius=1.45pt];
+\fill[Clay] (25,71.5814) circle [radius=1.45pt];
+\fill[Clay] (26,81.6094) circle [radius=1.45pt];
+\fill[Clay] (27,79.8206) circle [radius=1.45pt];
+\fill[Clay] (28,86.5935) circle [radius=1.45pt];
+\fill[Clay] (29,76.8689) circle [radius=1.45pt];
+\fill[Clay] (30,77.9956) circle [radius=1.45pt];
+\end{tikzpicture}}
+\capn{Figure 5. Horizontal position is the accepted layout index. Elapsed time between layouts varies. The \textcolor{Pine}{\textbf{green line}} always tracks Trump's frame probability. The \textcolor{Clay}{\textbf{orange line}} tracks the next scoring chance of whoever is at the table.}
+\sub{19.1\quad Wilson plays a red at 0--34 twice}
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Index & Time & Score now & Visit mean & Prior safety grade & Trump win\\\midrule
+12 & 04:35 & 1.94\% & 0.36 & 98.06 & 71.64\%\\
+14 & 05:39 & 71.38\% & 18.12 & 28.62 & 61.56\%\\\bottomrule
+\end{tabular*}\par
+At position 12 the cue is on a cushion with the closest red 2.824 m away. Kyren Wilson has a 6.95\% modelled probability of attacking and a 27.95\% chance of potting given attack. Their product is 1.94\%. Trump's preceding safety therefore earns 98.06. Compare this realised leave with the 91.90\% preview from Section 18, which included execution uncertainty.
+
+At position 14, the score, striker and inferred number of reds are unchanged. All ten reds can now be identified. Congestion falls from 0.253 to 0.047 and Wilson has a different direct route. Trump's estimate falls by 10.08 percentage points across the two observations. Several inputs changed together. The difference cannot be attributed to congestion alone.
+\sub{19.2\quad A miss into the middle pocket}
+At position 16 Wilson is modelled to score with probability 95.10\%. The score stays 34--5 and Trump returns with a 94.03\% scoring opportunity at position 17. The outcome-based convention gives Wilson's leave a safety grade of $100(1-0.94027)=5.97$. Trump's win probability rises from 55.68\% to 79.13\%, a 23.46-point change before rounding.
+\sub{19.3\quad Equality at the scoring boundary}
+At position 27, the 64--5 lead equals $8(4)+27=59$. A tie remains possible from pots alone. At position 28, the 65--5 lead is 60 with three reds and a free colour choice. Now $M=58$ and $M_r=51$. The visit starts clear, giving 100\% on that event while the model still allows a small chance of losing the frame.
+
+\topic{20}{All 31 settled positions}{REPLAY}
+{\small T denotes Trump, W denotes Wilson. R and C denote a red and a free colour choice. Reds are observed / inferred. The previous stroke receives a grade out of 100 for attack (A) or safety (S). The last column shows the score increment or scoreless handover following the prediction. A dash means the necessary neighbouring position is unavailable.}\par
+{\fontsize{9.7}{12.0}\selectfont\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.19}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrlrlrrrrrr@{}}\toprule
+No. & Time & Score & On & Reds & Prior & Att. & Pot & Mean & Clear & Win & Next\\\midrule
+1 & 00:00 & 0 : 0 & T / R & 14/15 & -- & 90.7 & 76.5 & 15.0 & 3.3 & 56.0 & +1 \\
+2 & 00:13 & 1 : 0 & T / C & 13/14 & A 76.3 & 92.4 & 85.9 & 17.2 & 3.9 & 56.6 & +4 \\
+3 & 00:29 & 5 : 0 & T / R & 12/14 & A 72.7 & 89.0 & 80.0 & 15.8 & 4.7 & 59.1 & +1 \\
+4 & 01:12 & 6 : 0 & T / C & 11/13 & A 78.2 & 91.7 & 88.2 & 18.9 & 5.2 & 60.4 & +6 \\
+5 & 01:46 & 12 : 0 & T / R & 11/13 & A 73.5 & 89.3 & 82.8 & 13.7 & 3.8 & 62.1 & +1 \\
+6 & 02:18 & 13 : 0 & T / C & 11/12 & A 76.8 & 90.9 & 88.5 & 15.9 & 3.4 & 64.2 & +7 \\
+7 & 02:40 & 20 : 0 & T / R & 11/12 & A 52.9 & 73.3 & 58.6 & 11.3 & 6.2 & 64.3 & +1 \\
+8 & 02:53 & 21 : 0 & T / C & 10/11 & A 77.2 & 90.4 & 86.4 & 19.5 & 9.8 & 70.9 & +7 \\
+9 & 03:20 & 28 : 0 & T / R & 10/11 & A 72.5 & 88.2 & 80.9 & 15.0 & 10.4 & 72.5 & +1 \\
+10 & 03:36 & 29 : 0 & T / C & 9/10 & A 77.3 & 88.9 & 87.0 & 17.0 & 11.6 & 74.9 & +5 \\
+11 & 04:04 & 34 : 0 & T / R & 9/10 & A 35.0 & 60.4 & 38.9 & 7.2 & 6.9 & 74.0 & \textcolor{Clay}{S} \\
+12 & 04:35 & 34 : 0 & W / R & 9/10 & \textcolor{Clay}{S 98.1} & 7.0 & 1.9 & 0.4 & 0.2 & 71.6 & \textcolor{Clay}{S} \\
+13 & 04:59 & 34 : 0 & T / R & 9/10 & \textcolor{Clay}{S 94.5} & 19.3 & 5.5 & 0.9 & 0.8 & 71.0 & \textcolor{Clay}{S} \\
+14 & 05:39 & 34 : 0 & W / R & 10/10 & \textcolor{Clay}{S 28.6} & 98.8 & 71.4 & 18.1 & 7.1 & 61.6 & +1 \\
+15 & 06:00 & 34 : 1 & W / C & 9/9 & A 82.1 & 96.5 & 88.9 & 24.4 & 11.0 & 58.2 & +4 \\
+16 & 06:28 & 34 : 5 & W / R & 9/9 & A 88.8 & 98.8 & 95.1 & 23.0 & 10.8 & 55.7 & \textcolor{Clay}{S} \\
+17 & 07:01 & 34 : 5 & T / R & 9/9 & \textcolor{Clay}{S 6.0} & 98.8 & 94.0 & 25.5 & 32.5 & 79.1 & +1 \\
+18 & 07:49 & 35 : 5 & T / C & 8/8 & A 80.0 & 88.8 & 86.7 & 23.8 & 31.7 & 79.6 & +4 \\
+19 & 08:10 & 39 : 5 & T / R & 8/8 & A 86.7 & 98.8 & 92.9 & 23.4 & 35.6 & 82.4 & +1 \\
+20 & 08:30 & 40 : 5 & T / C & 7/7 & A 72.9 & 88.8 & 79.0 & 21.8 & 35.2 & 82.0 & +5 \\
+21 & 08:53 & 45 : 5 & T / R & 7/7 & A 80.0 & 93.8 & 85.3 & 22.1 & 44.4 & 86.3 & +1 \\
+22 & 09:32 & 46 : 5 & T / C & 6/6 & A 72.4 & 87.4 & 78.5 & 21.4 & 44.4 & 86.4 & +5 \\
+23 & 09:48 & 51 : 5 & T / R & 6/6 & A 77.9 & 88.4 & 83.2 & 21.3 & 54.6 & 89.8 & +1 \\
+24 & 10:18 & 52 : 5 & T / C & 5/5 & A 76.9 & 87.4 & 84.0 & 21.3 & 56.7 & 91.7 & +5 \\
+25 & 10:41 & 57 : 5 & T / R & 5/5 & A 75.8 & 89.8 & 80.9 & 20.2 & 65.7 & 93.1 & +1 \\
+26 & 10:58 & 58 : 5 & T / C & 4/4 & A 66.0 & 84.4 & 71.6 & 18.1 & 60.4 & 96.5 & +6 \\
+27 & 12:11 & 64 : 5 & T / R & 4/4 & A 74.9 & 87.6 & 81.6 & 15.5 & 81.3 & 99.0 & +1 \\
+28 & 12:32 & 65 : 5 & T / C & 3/3 & A 73.6 & 86.8 & 79.8 & 19.8 & 100.0 & >99.9 & +6 \\
+29 & 12:43 & 71 : 5 & T / R & 3/3 & A 81.1 & 90.3 & 86.6 & 18.8 & 100.0 & >99.9 & +1 \\
+30 & 12:53 & 72 : 5 & T / C & 2/2 & A 70.8 & 84.1 & 76.9 & 18.3 & 100.0 & >99.9 & +5 \\
+31 & 13:12 & 77 : 5 & T / R & 2/2 & A 73.1 & 84.2 & 78.0 & 15.8 & 100.0 & >99.9 & -- \\
+\bottomrule\end{tabular*}\par}
+\capn{Table 1. Att. is $100a$. Pot is the unconditional $100P_1$. Mean measures remaining points in the visit. Clear and Win are $100\widehat P_{\rm clear}$ for the current striker and $100\widehat V_L$ for Trump. Times are rounded down to the second. The final position has no observed successor.}
+
+\topic{21}{What the replay can establish}{VALIDATION}
+\sub{21.1\quad Detection and the reference sequence}
+The development recording comes from the Shanghai Masters final between Trump and Wilson. The historical 30 fps pass missed the brief 71--5 state. After a change to digit segmentation, the full clip was processed at 10 fps and its last 201 seconds at 30 fps. The sequence incorporates corrected 71--5 and 72--5 observations. Two archived DeepSeek passes on the original images gave the following counts, excluding separate retests.
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Pass & Reads & Score correct & Turn correct & Target correct & Median & Maximum\\\midrule
+A & 30 & 30 & 30 & 6 & 5.01 s & 7.88 s\\
+B & 30 & 30 & 30 & 18 & 5.37 s & 11.30 s\\\bottomrule
+\end{tabular*}\par
+These are service request times. In 13 of the 31 positions, visible and inferred red counts differed. Across 13 free colour choices comparable with the following score, the selected colour agreed in 12 cases, up from nine in the earlier version. This comparison measures shot selection. Ball classification requires separate labels.
+\sub{21.2\quad A descriptive scoring check}
+Of 30 observed transitions, 26 scored and four handed over without scoring. Among 27 attack outlooks, 26 scored. The two safety outlooks and one ambiguous outlook all preceded a scoreless handover. For scoring indicator $y_i$, the probability-based Brier score is
+\[
+ {\rm BS}_{\rm shot}=\frac{1}{30}\sum_{i=1}^{30}(P_{1,i}-y_i)^2=0.06743 .
+\]
+The in-sample constant predictor $\bar y=26/30$ has loss $\bar y(1-\bar y)=0.11556$. This clip informed parameter changes. The difference cannot establish generalisation. All observations share one frame outcome. Testing calibration would require held-out matches, averaging loss within each frame and estimating uncertainty by match.
+\sub{21.3\quad Scope and reproducibility}
+The model assumes equal baseline accuracy and approximate movement, especially for spin, secondary impacts and future positions. Its coefficients are provisional. The supplied project contains \texttt{docs/positions.csv} and \texttt{docs/positions.json}. From the repository root, \texttt{node scripts/reproduce.mjs -{}-check} compares the frozen benchmark with the model. All 31 positions reproduce. This verifies the calculation conditional on saved detections, without another remote request.
+\sub{21.4\quad Conclusion}
+With Wilson trailing 0--34, two different leaves produced expected visit scores of 0.36 and 18.12 points. For a safety, the chance of an immediate reply, the expected cost of the whole visit and the frame value answer three distinct questions. Evaluating them on the same state makes the consequences of a change in position traceable across these horizons.
+
+\end{document}
